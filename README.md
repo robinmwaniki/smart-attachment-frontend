@@ -2,6 +2,22 @@
 
 React + TypeScript single-page application for the Smart Attachment & Internship Management Platform. This repository is separate from the Spring Boot API.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    USER[Student / company / supervisor] --> APP[React + TypeScript SPA]
+    APP --> ROUTER[React Router]
+    ROUTER --> PUBLIC[Public overview]
+    ROUTER --> GUARD[Protected route guard]
+    GUARD --> OIDC[Keycloak JS / OIDC PKCE]
+    OIDC --> API[Axios API client]
+    API -->|Bearer access token| BACKEND[Spring Boot API]
+    BACKEND --> DB[(Backend PostgreSQL)]
+```
+
+The frontend uses Keycloak Authorization Code Flow with PKCE for protected workflows. Public pages remain available when authentication is not configured; protected data and authorization decisions remain the backend's responsibility.
+
 ## Stack
 - React 19, TypeScript (strict), Vite
 - React Router, TanStack Query and Axios
