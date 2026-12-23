@@ -18,7 +18,7 @@ const authValue: AuthContextValue = {
 function renderDashboard(role: "STUDENT" | "COMPANY" | "SUPERVISOR" | "ADMIN") {
   return render(
     <AuthContext.Provider value={authValue}>
-      <RoleDashboardPage role={role} />
+      <MemoryRouter><RoleDashboardPage role={role} /></MemoryRouter>
     </AuthContext.Provider>,
   );
 }
