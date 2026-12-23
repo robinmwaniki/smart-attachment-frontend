@@ -15,17 +15,18 @@ The public overview communicates the product's value. Authenticated workspaces p
 
 - Public product overview with distinct value propositions for universities, students and employers.
 - Placement lifecycle explanation covering opportunities, applications, placements, supervision, logbooks/attendance and evaluation.
-- Responsive navigation, accessible content structure and reduced-motion support.
+- Responsive public navigation, accessible content structure and reduced-motion support.
 - Keycloak initialization before React rendering, Authorization Code Flow with PKCE S256, role mapping and shared authentication state.
 - Axios access-token refresh handling and safe failure states when Keycloak is unavailable.
 - Regression tests for authentication lifecycle and public overview behaviour.
 
 ## In progress
 
-- **Role-specific workspace dashboards (issue #16):** dashboard shell for student, company, supervisor and administrator roles; summary cards, workflow areas, activity and deadline panels. The first UI slice uses explicit unavailable-data states and does not invent statistics.
-- Connect each dashboard to backend endpoints only after authentication and authorization migration is complete.
+- **Role-specific analytics dashboard (issue #16):** rebuilding the authenticated workspace around the supplied CRUPT dashboard reference: white compact sidebar, top search/profile bar, pale-blue placement overview with three metric cards, department analytics, student distribution chart and activity table.
+- Dashboard content is adapted for STUDENT, COMPANY, SUPERVISOR and ADMIN roles.
+- Counts, distributions, activity and deadlines remain explicitly unavailable until verified backend endpoints are connected; no sample records or fabricated statistics are shown.
+- Connect each dashboard to backend endpoints only after authentication and authorization are verified.
 - Verify full login, logout, token refresh and role-specific navigation against the running local Keycloak stack.
-- Add loading, empty, validation, error and permission-denied states to each operational workflow.
 
 ## Deferred / blocked
 
@@ -44,6 +45,8 @@ The public overview communicates the product's value. Authenticated workspaces p
 
 ### 23 December 2026
 - Opened issue #16 for role-specific dashboard overview layouts.
-- Started the dashboard UI slice on `feature/issue-16-role-dashboards`.
-- Kept dashboard values explicitly unconnected until backend APIs and authorization are verified.
+- Reworked the dashboard visual direction to follow the user's supplied reference screenshot closely.
+- Added role-specific metrics, analytics panels, empty-state chart and recent-activity table.
+- Hid the public-site navigation/footer inside authenticated dashboard routes to preserve the reference's full workspace layout.
+- Kept all data unavailable until connected services return verified records.
 - Kept deployment paused and did not promote changes to `main`.
