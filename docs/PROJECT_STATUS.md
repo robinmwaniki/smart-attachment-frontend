@@ -30,7 +30,7 @@ The public overview communicates the product's value. Authenticated workspaces p
 
 ## Deferred / blocked
 
-- **Sentry (issue #7):** requires a test-project DSN, CI source-map upload secret and validation that personal data, CV contents, tokens and other sensitive values are scrubbed. Do not enable replay.
+- **Sentry (issue #7):** optional React SDK integration, React 19 root error handlers, safe recovery boundary and recursive sensitive-field redaction are implemented on the feature branch. A real test-project DSN, secure source-map upload secret and verified event-delivery test remain outstanding. Replay and tracing remain disabled.
 - **Deployment:** intentionally paused until explicitly resumed.
 
 ## Delivery rules
@@ -44,6 +44,9 @@ The public overview communicates the product's value. Authenticated workspaces p
 ## Latest change log
 
 ### 23 December 2026
+- Started frontend issue #7: added optional Sentry React SDK initialization, no-DSN disabled behavior, React 19 error hooks, a safe error boundary and tests for redaction and fallback rendering.
+- Added redaction for credentials, tokens, personal identifiers, CV/resume fields, request bodies, headers, cookies and URL query strings; user identity is omitted from events.
+- Added public DSN/release placeholders only. Source-map upload and live event verification remain gated on dedicated Sentry project credentials.
 - Merged PR #17 for role-specific dashboard overview layouts and closed issue #16.
 - Reworked the dashboard visual direction to follow the supplied CRUPT reference screenshot closely.
 - Added role-specific metric cards, analytics panels, empty-state chart and recent-activity table with no fabricated data.
