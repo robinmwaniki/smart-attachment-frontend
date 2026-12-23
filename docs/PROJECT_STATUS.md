@@ -1,7 +1,7 @@
 # Frontend Project Status and Progress
 
 **Overall status: IN PROGRESS**  
-**Last updated: 19 November 2026**  
+**Last updated: 23 December 2026**  
 **Integration branch: `develop`**  
 **Deployment: PAUSED**
 
@@ -9,25 +9,24 @@
 
 Deliver a polished, responsive frontend for a university attachment and internship coordination platform. The main user groups are university administrators/coordinators, students, workplace supervisors and company/employer representatives.
 
-The public overview communicates the product's value. It does not imply that all authenticated workflows or role dashboards are complete.
+The public overview communicates the product's value. Authenticated workspaces provide role-specific workflows and must use verified backend data.
 
 ## Delivered and merged into develop
 
 - Public product overview with distinct value propositions for universities, students and employers.
 - Placement lifecycle explanation covering opportunities, applications, placements, supervision, logbooks/attendance and evaluation.
-- Illustrative workspace preview that does not fabricate real customer logos, testimonials or adoption metrics.
-- Responsive navigation, accessible content structure and reduced-motion support.
+- Responsive public navigation, accessible content structure and reduced-motion support.
 - Keycloak initialization before React rendering, Authorization Code Flow with PKCE S256, role mapping and shared authentication state.
 - Axios access-token refresh handling and safe failure states when Keycloak is unavailable.
 - Regression tests for authentication lifecycle and public overview behaviour.
 
 ## In progress
 
-- Build complete role-specific university administrator, student and company workspaces.
-- Connect each dashboard to backend endpoints that have completed authentication and authorization migration.
-- Keep role-specific actions hidden or disabled until the backend route is implemented and authorized; UI visibility is not a security boundary.
+- **Role-specific analytics dashboard (issue #16):** rebuilding the authenticated workspace around the supplied CRUPT dashboard reference: white compact sidebar, top search/profile bar, pale-blue placement overview with three metric cards, department analytics, student distribution chart and activity table.
+- Dashboard content is adapted for STUDENT, COMPANY, SUPERVISOR and ADMIN roles.
+- Counts, distributions, activity and deadlines remain explicitly unavailable until verified backend endpoints are connected; no sample records or fabricated statistics are shown.
+- Connect each dashboard to backend endpoints only after authentication and authorization are verified.
 - Verify full login, logout, token refresh and role-specific navigation against the running local Keycloak stack.
-- Add loading, empty, validation, error and permission-denied states to each operational workflow.
 
 ## Deferred / blocked
 
@@ -44,8 +43,10 @@ The public overview communicates the product's value. It does not imply that all
 
 ## Latest change log
 
-### 19 November 2026
-- Closed frontend issue #4 after merging Keycloak lifecycle regression coverage.
-- Closed frontend issue #8 after merging the customer-ready public product overview.
-- Confirmed frontend PR #9 and PR #10 passed lint, tests, production build and Docker build before merging into `develop`.
-- Kept role-specific operational dashboard work in progress and deployment paused.
+### 23 December 2026
+- Opened issue #16 for role-specific dashboard overview layouts.
+- Reworked the dashboard visual direction to follow the user's supplied reference screenshot closely.
+- Added role-specific metrics, analytics panels, empty-state chart and recent-activity table.
+- Hid the public-site navigation/footer inside authenticated dashboard routes to preserve the reference's full workspace layout.
+- Kept all data unavailable until connected services return verified records.
+- Kept deployment paused and did not promote changes to `main`.
