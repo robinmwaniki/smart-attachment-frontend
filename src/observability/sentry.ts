@@ -25,35 +25,10 @@ export function redactSensitiveFields<T>(value: T): T {
     return value
       .replace(BEARER, "Bearer [Filtered]")
       .replace(JWT, "[Filtered]")
-      .replace(EMAIL, "[Filtered email]");
+      .replace(EMAIL, "[Filtered email]") as T;
   }
 
   return value;
-}
-
-function sanitizeEvent(event: Sentry.Event): Sentry.Event {
-  const sanitized = redactSensitiveFields(event);
-  delete sanitized.user;
-
-  if (sanitized.request) {
-    delete sanitized.request.headers;
-    delete sanitized.request.cookies;
-    delete sanitized.request.data;
-    delete sanitized.request.query_string;
-
-    if (sanitized.request.url) {
-      try {
-        const url = new URL(sanitized.request.url);
-        url.search = "";
-        url.hash = "";
-        sanitized.request.url = url.toString();
-      } catch {
-        sanitized.request.url = "[Filtered URL]";
-      }
-    }
-  }
-
-  return sanitized;
 }
 
 /** Sentry remains entirely disabled until a public project DSN is configured. */
@@ -67,7 +42,30 @@ export function initializeSentry(): boolean {
     release: import.meta.env.VITE_APP_RELEASE || undefined,
     sendDefaultPii: false,
     tracesSampleRate: 0,
-    beforeSend: sanitizeEvent,
+    beforeSend(event) {
+      const sanitized = redactSensitiveFields(event) as typeof event;
+      delete sanitized.user;
+
+      if (sanitized.request) {
+        delete sanitized.request.headers;
+        delete sanitized.request.cookies;
+        delete sanitized.request.data;
+        delete sanitized.request.query_string;
+
+        if (sanitized.request.url) {
+          try {
+            const url = new URL(sanitized.request.url);
+            url.search = "";
+            url.hash = "";
+            sanitized.request.url = url.toString();
+          } catch {
+            sanitized.request.url = "[Filtered URL]";
+          }
+        }
+      }
+
+      return sanitized;
+    },
     beforeBreadcrumb(breadcrumb) {
       return redactSensitiveFields(breadcrumb);
     },
