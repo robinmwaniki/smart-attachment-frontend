@@ -1,214 +1,149 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { AppRole } from "../auth/types";
+import { useAuth } from "../auth/useAuth";
 import "./RoleDashboardPage.css";
 
-type WorkspaceMetric = {
-  label: string;
-  context: string;
-};
-
-type WorkspaceTask = {
+type DashboardConfig = {
   title: string;
-  description: string;
+  subtitle: string;
+  metrics: [string, string, string];
+  departments: string[];
+  tableTitle: string;
+  tableColumns: string[];
 };
 
-type WorkspaceConfig = {
-  name: string;
-  description: string;
-  metrics: WorkspaceMetric[];
-  tasks: WorkspaceTask[];
-  activityLabel: string;
-  deadlineLabel: string;
-};
-
-const workspaceConfig: Record<AppRole, WorkspaceConfig> = {
+const dashboardConfig: Record<AppRole, DashboardConfig> = {
+  ADMIN: {
+    title: "Placement Overview",
+    subtitle: "Monitor attachment activity across students, companies and departments.",
+    metrics: ["Placed Students", "Total Company Visits", "Applications per Company"],
+    departments: ["Applications to interview ratio", "Application rate"],
+    tableTitle: "API Analytics",
+    tableColumns: ["User ID & Email", "Action", "Duration (ms)", "Description", "Date & Time"],
+  },
   STUDENT: {
-    name: "Student",
-    description: "Keep your applications, placement and workplace learning records in one place.",
-    metrics: [
-      { label: "Applications", context: "Submitted opportunities" },
-      { label: "Placement status", context: "Current attachment" },
-      { label: "Logbook entries", context: "Learning reflections" },
-      { label: "Attendance", context: "Recorded work days" },
-    ],
-    tasks: [
-      { title: "Explore opportunities", description: "Review attachment and internship opportunities published by partner organizations." },
-      { title: "Track applications", description: "Follow the review and decision status of your submitted applications." },
-      { title: "Maintain your logbook", description: "Record workplace activities and learning outcomes for supervisor review." },
-      { title: "Review feedback", description: "Keep up with comments and assessment feedback from your supervisors." },
-    ],
-    activityLabel: "Your recent activity will appear here when your workspace data is connected.",
-    deadlineLabel: "Application and reporting deadlines will appear here when available.",
+    title: "My Placement Overview",
+    subtitle: "Track your applications, placement progress and workplace learning.",
+    metrics: ["Applications Submitted", "Placement Status", "Logbook Entries"],
+    departments: ["Application progress", "Logbook completion"],
+    tableTitle: "My Recent Activity",
+    tableColumns: ["Activity", "Status", "Details", "Updated"],
   },
   COMPANY: {
-    name: "Company",
-    description: "Coordinate opportunities, applicants and students placed within your organization.",
-    metrics: [
-      { label: "Opportunities", context: "Published openings" },
-      { label: "Applicants", context: "Applications received" },
-      { label: "Active placements", context: "Students hosted" },
-      { label: "Evaluations", context: "Reviews to complete" },
-    ],
-    tasks: [
-      { title: "Manage opportunities", description: "Prepare and maintain the attachment and internship openings offered by your organization." },
-      { title: "Review applicants", description: "Assess student applications and record selection decisions." },
-      { title: "Coordinate placements", description: "Keep placement details and workplace supervisor assignments up to date." },
-      { title: "Complete evaluations", description: "Provide structured feedback on students' workplace performance." },
-    ],
-    activityLabel: "Applicant and placement activity will appear here when your workspace data is connected.",
-    deadlineLabel: "Pending application decisions and evaluation dates will appear here when available.",
+    title: "Company Placement Overview",
+    subtitle: "Manage opportunities, applications and students hosted by your organization.",
+    metrics: ["Open Opportunities", "Applications Received", "Active Placements"],
+    departments: ["Application review progress", "Placement progress"],
+    tableTitle: "Company Activity",
+    tableColumns: ["Applicant", "Action", "Status", "Opportunity", "Updated"],
   },
   SUPERVISOR: {
-    name: "Supervisor",
-    description: "Follow assigned students, review workplace records and provide structured feedback.",
-    metrics: [
-      { label: "Assigned students", context: "Current supervision load" },
-      { label: "Reports to review", context: "Submitted logbooks" },
-      { label: "Attendance reviews", context: "Records awaiting review" },
-      { label: "Evaluations", context: "Assessments to complete" },
-    ],
-    tasks: [
-      { title: "Review assigned students", description: "See the students connected to your supervision responsibilities." },
-      { title: "Review logbooks", description: "Read submitted weekly records and provide constructive comments." },
-      { title: "Monitor attendance", description: "Review attendance records and follow up on missing information." },
-      { title: "Submit evaluations", description: "Record progress and complete the required student assessments." },
-    ],
-    activityLabel: "Student submissions and supervision activity will appear here when connected.",
-    deadlineLabel: "Logbook reviews and assessment deadlines will appear here when available.",
-  },
-  ADMIN: {
-    name: "University administrator",
-    description: "Oversee students, partner organizations, placements and programme reporting.",
-    metrics: [
-      { label: "Students", context: "Registered student records" },
-      { label: "Partner companies", context: "Registered organizations" },
-      { label: "Active placements", context: "Current attachment cycle" },
-      { label: "Pending reviews", context: "Items requiring attention" },
-    ],
-    tasks: [
-      { title: "Manage student records", description: "Coordinate student profiles and programme participation." },
-      { title: "Manage partner organizations", description: "Maintain company records and placement relationships." },
-      { title: "Oversee placements", description: "Monitor placement progress and supervisor assignments." },
-      { title: "Review programme reports", description: "Use verified records to follow programme activity and outcomes." },
-    ],
-    activityLabel: "Verified platform activity will appear here when the reporting API is connected.",
-    deadlineLabel: "Programme deadlines and pending reviews will appear here when available.",
+    title: "Supervision Overview",
+    subtitle: "Review assigned students, logbooks, attendance and workplace evaluations.",
+    metrics: ["Assigned Students", "Reports to Review", "Evaluations Pending"],
+    departments: ["Logbook review progress", "Evaluation completion"],
+    tableTitle: "Supervision Activity",
+    tableColumns: ["Student", "Submission", "Status", "Review", "Updated"],
   },
 };
 
 const navigation = [
-  { href: "#overview", label: "Overview" },
-  { href: "#work-queue", label: "Work queue" },
-  { href: "#activity", label: "Recent activity" },
-  { href: "#deadlines", label: "Upcoming deadlines" },
+  { label: "Analytics", icon: "▥", href: "#overview" },
+  { label: "Student Search", icon: "⌕", href: "#records" },
+  { label: "Schedules", icon: "▦", href: "#schedules" },
+  { label: "Companies", icon: "▤", href: "#companies" },
+  { label: "Groups", icon: "◉", href: "#groups" },
+  { label: "Settings", icon: "⚙", href: "#settings" },
+];
+const supportNavigation = [
+  { label: "Support", icon: "◌", href: "#support" },
+  { label: "Feedback", icon: "✉", href: "#feedback" },
 ];
 
 export function RoleDashboardPage({ role }: { role: AppRole }) {
-  const config = workspaceConfig[role];
+  const [range, setRange] = useState("Last month");
+  const [search, setSearch] = useState("");
+  const auth = useAuth();
+  const config = dashboardConfig[role];
+  const displayName = auth.username || (role === "ADMIN" ? "University Admin" : config.title.split(" ")[0]);
 
   return (
-    <div className="workspace-layout">
-      <aside className="workspace-sidebar" aria-label="Workspace navigation">
-        <div className="workspace-brand">
-          <span className="workspace-brand-mark" aria-hidden="true">SA</span>
-          <span>Smart Attachment</span>
-        </div>
-        <p className="workspace-sidebar-label">{config.name} workspace</p>
-        <nav className="workspace-nav" aria-label="Workspace sections">
+    <div className="analytics-dashboard">
+      <aside className="analytics-sidebar" aria-label="Dashboard navigation">
+        <Link to="/" className="analytics-brand" aria-label="Smart Attachment home">
+          <span className="analytics-brand-symbol">◉</span><strong>SMART ATTACHMENT</strong>
+        </Link>
+        <p className="analytics-nav-label">Platform</p>
+        <nav className="analytics-nav" aria-label="Platform">
           {navigation.map((item, index) => (
-            <a
-              className={index === 0 ? "workspace-nav-link is-active" : "workspace-nav-link"}
-              href={item.href}
-              aria-current={index === 0 ? "page" : undefined}
-              key={item.href}
-            >
-              <span className="workspace-nav-index" aria-hidden="true">0{index + 1}</span>
-              {item.label}
+            <a key={item.label} href={item.href} className={index === 0 ? "analytics-nav-link active" : "analytics-nav-link"}>
+              <span aria-hidden="true">{item.icon}</span>{item.label}
             </a>
           ))}
         </nav>
-        <div className="workspace-sidebar-note">
-          <span className="workspace-status-dot" aria-hidden="true" />
-          <span>Workspace preview</span>
-          <small>Live records connect in the next integration phase.</small>
-        </div>
+        <p className="analytics-nav-label analytics-help-label">Help</p>
+        <nav className="analytics-nav" aria-label="Help">
+          {supportNavigation.map((item) => <a key={item.label} href={item.href} className="analytics-nav-link"><span aria-hidden="true">{item.icon}</span>{item.label}</a>)}
+        </nav>
+        <button className="analytics-logout" onClick={() => void auth.logout()}><span aria-hidden="true">↪</span> Logout</button>
       </aside>
 
-      <div className="workspace-main">
-        <header className="workspace-heading" id="overview">
-          <div>
-            <p className="eyebrow">YOUR WORKSPACE / {role}</p>
-            <h1>{config.name} dashboard</h1>
-            <p className="workspace-description">{config.description}</p>
+      <div className="analytics-main">
+        <header className="analytics-topbar">
+          <label className="analytics-search">
+            <span aria-hidden="true">⌕</span>
+            <input aria-label="Search dashboard" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Type to search across dashboard" />
+          </label>
+          <div className="analytics-user-tools">
+            <button className="analytics-notification" aria-label="Notifications" title="Notifications">♧<i /></button>
+            <span className="analytics-avatar">{displayName.slice(0, 1).toUpperCase()}</span>
+            <span className="analytics-profile"><strong>{displayName}</strong><small>{role.toLowerCase().replace("_", " ")}</small></span>
+            <button className="analytics-profile-menu" aria-label="Profile menu">⌄</button>
           </div>
-          <span className="workspace-role-chip">{config.name} access</span>
         </header>
 
-        <section className="workspace-metrics" aria-label="Workspace summary">
-          {config.metrics.map((metric) => (
-            <article className="workspace-metric-card" key={metric.label}>
-              <span className="workspace-metric-label">{metric.label}</span>
-              <strong aria-label={`${metric.label}: data not connected`}>—</strong>
-              <span className="workspace-metric-context">{metric.context}</span>
-              <span className="workspace-data-note">Awaiting live data</span>
-            </article>
-          ))}
-        </section>
-
-        <section className="workspace-section" id="work-queue" aria-labelledby="work-queue-title">
-          <div className="workspace-section-heading">
-            <div>
-              <p className="eyebrow">YOUR WORKFLOW</p>
-              <h2 id="work-queue-title">Work queue</h2>
-            </div>
-            <span className="workspace-section-meta">Role-specific modules</span>
-          </div>
-          <div className="workspace-task-grid">
-            {config.tasks.map((task, index) => (
-              <article className="workspace-task-card" key={task.title}>
-                <span className="workspace-task-number">0{index + 1}</span>
-                <div>
-                  <h3>{task.title}</h3>
-                  <p>{task.description}</p>
-                </div>
-                <span className="workspace-task-status">API connection pending</span>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <div className="workspace-lower-grid">
-          <section className="workspace-section workspace-empty-panel" id="activity" aria-labelledby="activity-title">
-            <div className="workspace-section-heading">
-              <div>
-                <p className="eyebrow">LATEST UPDATES</p>
-                <h2 id="activity-title">Recent activity</h2>
+        <div className="analytics-content">
+          <div className="analytics-breadcrumb">Dashboard <span>/</span> {role === "ADMIN" ? "Analytics" : config.title}</div>
+          <section className="placement-overview" id="overview">
+            <div className="placement-overview-heading">
+              <div><p className="analytics-eyebrow">PLACEMENT MANAGEMENT</p><h1>{config.title}</h1><p>{config.subtitle}</p></div>
+              <div className="analytics-range" aria-label="Date range">
+                {["Last month", "Last 7 days", "Last 6 months", "Last year", "All time"].map((item) => <button key={item} className={range === item ? "selected" : ""} onClick={() => setRange(item)}>{item}</button>)}
               </div>
             </div>
-            <div className="workspace-empty-state">
-              <span className="workspace-empty-icon" aria-hidden="true">↗</span>
-              <p>{config.activityLabel}</p>
+            <div className="placement-metrics">
+              {config.metrics.map((metric) => <article className="placement-metric" key={metric}><span>{metric}</span><strong>—</strong><small>Live data not connected</small></article>)}
             </div>
           </section>
 
-          <section className="workspace-section workspace-empty-panel" id="deadlines" aria-labelledby="deadlines-title">
-            <div className="workspace-section-heading">
-              <div>
-                <p className="eyebrow">STAY ON TRACK</p>
-                <h2 id="deadlines-title">Upcoming deadlines</h2>
+          <div className="analytics-insights">
+            <section className="analytics-panel department-panel" aria-labelledby="department-title">
+              <div className="analytics-panel-heading"><div><p className="analytics-eyebrow">PERFORMANCE</p><h2 id="department-title">Department Analytics</h2></div><button className="panel-menu" aria-label="Department analytics options">•••</button></div>
+              {config.departments.map((item) => <div className="analytics-progress" key={item}><div><span>{item}</span><strong>—</strong></div><div className="analytics-progress-track"><span /></div></div>)}
+              <p className="analytics-empty-note">Department metrics will appear when verified records are available.</p>
+            </section>
+
+            <section className="analytics-panel student-panel" aria-labelledby="students-title">
+              <div className="analytics-panel-heading"><div><p className="analytics-eyebrow">STUDENT DISTRIBUTION</p><h2 id="students-title">{role === "ADMIN" ? "Total Students" : "Workspace Summary"}</h2></div><button className="panel-menu" aria-label="Student analytics options">•••</button></div>
+              <div className="student-chart-layout">
+                <div className="student-donut" role="img" aria-label="No student distribution data available"><div><strong>—</strong><span>Students</span></div></div>
+                <div className="student-legend"><strong>Distribution</strong><span><i /> Programme data unavailable</span><span><i /> Department data unavailable</span><span><i /> Placement data unavailable</span></div>
               </div>
+              <p className="analytics-empty-note">The chart will populate from verified student records.</p>
+            </section>
+          </div>
+
+          <section className="analytics-panel api-panel" id="records" aria-labelledby="api-title">
+            <div className="analytics-panel-heading api-heading">
+              <div><p className="analytics-eyebrow">SYSTEM ACTIVITY</p><h2 id="api-title">{config.tableTitle}</h2><p className="analytics-panel-subtitle">Recent activity and records from your workspace</p></div>
+              <a href="#records" className="analytics-view-all">View all <span aria-hidden="true">›</span></a>
             </div>
-            <div className="workspace-empty-state">
-              <span className="workspace-empty-icon" aria-hidden="true">◷</span>
-              <p>{config.deadlineLabel}</p>
-            </div>
+            <div className="analytics-table-tools"><span>Recent Activities</span><label>Filter by <select aria-label="Filter activity"><option>All actions</option><option>Create</option><option>Update</option></select></label><label>Date <select aria-label="Filter by date"><option>Any time</option><option>Today</option><option>This week</option></select></label></div>
+            <div className="analytics-table-wrap"><table className="analytics-table"><thead><tr>{config.tableColumns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody><tr><td colSpan={config.tableColumns.length}><div className="analytics-table-empty"><span aria-hidden="true">▤</span><strong>No activity to display yet</strong><p>Records will appear here when the connected services return verified data.</p></div></td></tr></tbody></table></div>
           </section>
+          <p className="analytics-footnote">Dashboard data is shown only when supplied by authenticated platform services. No sample statistics or user records are displayed.</p>
         </div>
-
-        <p className="workspace-integration-note" role="note">
-          This dashboard currently presents the role-specific workspace structure. Counts, records,
-          notifications and actions will only appear after their backend endpoints are implemented
-          and authorization has been verified.
-        </p>
       </div>
     </div>
   );
