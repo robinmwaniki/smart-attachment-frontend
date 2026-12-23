@@ -1,7 +1,7 @@
 # Frontend Project Status and Progress
 
 **Overall status: IN PROGRESS**  
-**Last updated: 19 November 2026**  
+**Last updated: 23 December 2026**  
 **Integration branch: `develop`**  
 **Deployment: PAUSED**
 
@@ -9,13 +9,12 @@
 
 Deliver a polished, responsive frontend for a university attachment and internship coordination platform. The main user groups are university administrators/coordinators, students, workplace supervisors and company/employer representatives.
 
-The public overview communicates the product's value. It does not imply that all authenticated workflows or role dashboards are complete.
+The public overview communicates the product's value. Authenticated workspaces provide role-specific workflows and must use verified backend data.
 
 ## Delivered and merged into develop
 
 - Public product overview with distinct value propositions for universities, students and employers.
 - Placement lifecycle explanation covering opportunities, applications, placements, supervision, logbooks/attendance and evaluation.
-- Illustrative workspace preview that does not fabricate real customer logos, testimonials or adoption metrics.
 - Responsive navigation, accessible content structure and reduced-motion support.
 - Keycloak initialization before React rendering, Authorization Code Flow with PKCE S256, role mapping and shared authentication state.
 - Axios access-token refresh handling and safe failure states when Keycloak is unavailable.
@@ -23,9 +22,8 @@ The public overview communicates the product's value. It does not imply that all
 
 ## In progress
 
-- Build complete role-specific university administrator, student and company workspaces.
-- Connect each dashboard to backend endpoints that have completed authentication and authorization migration.
-- Keep role-specific actions hidden or disabled until the backend route is implemented and authorized; UI visibility is not a security boundary.
+- **Role-specific workspace dashboards (issue #16):** dashboard shell for student, company, supervisor and administrator roles; summary cards, workflow areas, activity and deadline panels. The first UI slice uses explicit unavailable-data states and does not invent statistics.
+- Connect each dashboard to backend endpoints only after authentication and authorization migration is complete.
 - Verify full login, logout, token refresh and role-specific navigation against the running local Keycloak stack.
 - Add loading, empty, validation, error and permission-denied states to each operational workflow.
 
@@ -44,8 +42,8 @@ The public overview communicates the product's value. It does not imply that all
 
 ## Latest change log
 
-### 19 November 2026
-- Closed frontend issue #4 after merging Keycloak lifecycle regression coverage.
-- Closed frontend issue #8 after merging the customer-ready public product overview.
-- Confirmed frontend PR #9 and PR #10 passed lint, tests, production build and Docker build before merging into `develop`.
-- Kept role-specific operational dashboard work in progress and deployment paused.
+### 23 December 2026
+- Opened issue #16 for role-specific dashboard overview layouts.
+- Started the dashboard UI slice on `feature/issue-16-role-dashboards`.
+- Kept dashboard values explicitly unconnected until backend APIs and authorization are verified.
+- Kept deployment paused and did not promote changes to `main`.
