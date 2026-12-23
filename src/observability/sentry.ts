@@ -40,7 +40,7 @@ export function initializeSentry(): boolean {
     dsn,
     environment: import.meta.env.MODE,
     release: import.meta.env.VITE_APP_RELEASE || undefined,
-    sendDefaultPii: false,
+    dataCollection: { userInfo: false },
     tracesSampleRate: 0,
     beforeSend(event) {
       const sanitized = redactSensitiveFields(event) as typeof event;
