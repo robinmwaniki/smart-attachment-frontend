@@ -2,7 +2,7 @@
 
 > **Project status: IN PROGRESS.** This React application is the customer-facing frontend for the Smart Attachment & Internship Management Platform. Feature integration continues on `develop`; deployment is intentionally paused.
 >
-> **Latest update — 19 November 2026:** the public product overview and Keycloak authentication lifecycle improvements have been merged into `develop`. The remaining role-specific operational dashboards and end-to-end Keycloak runtime verification are still in progress.
+> **Latest update — 23 December 2026:** the public product overview, Keycloak authentication lifecycle improvements and screenshot-matched role-specific analytics workspaces have been merged into `develop`. Live dashboard data integration and end-to-end Keycloak runtime verification remain in progress.
 
 React + TypeScript single-page application for the Smart Attachment & Internship Management Platform. This repository is separate from the Spring Boot API.
 
@@ -12,7 +12,7 @@ React + TypeScript single-page application for the Smart Attachment & Internship
 | --- | --- | --- |
 | Public product overview | Completed | University, student and employer value propositions, placement lifecycle, workspace preview and responsive navigation |
 | Keycloak startup and auth lifecycle | Completed | Single initialization, PKCE, role mapping, token refresh and safe failure states have regression coverage |
-| Role-specific operational dashboards | In progress | Public overview is not a substitute for fully implemented university, student and company workflows |
+| Role-specific dashboard workspaces | Completed (initial UI) | Screenshot-matched role-specific overview layouts are merged; live metrics and workflow integration still require verified backend endpoints |
 | Sentry monitoring | Deferred | Requires a test-project DSN, CI source-map secret and end-to-end privacy validation |
 | Deployment | Paused | No deployment work until explicitly resumed |
 

@@ -22,8 +22,8 @@ The public overview communicates the product's value. Authenticated workspaces p
 
 ## In progress
 
-- **Role-specific analytics dashboard (issue #16):** rebuilding the authenticated workspace around the supplied CRUPT dashboard reference: white compact sidebar, top search/profile bar, pale-blue placement overview with three metric cards, department analytics, student distribution chart and activity table.
-- Dashboard content is adapted for STUDENT, COMPANY, SUPERVISOR and ADMIN roles.
+- **Role-specific analytics dashboard (issue #16):** initial screenshot-matched workspace UI is merged into `develop` for all four roles: white compact sidebar, top search/profile bar, pale-blue placement overview with three metric cards, department analytics, student distribution chart and activity table.
+- Dashboard content is adapted for STUDENT, COMPANY, SUPERVISOR and ADMIN roles. The initial UI is complete; live metric, distribution and activity data integration remains in progress pending verified backend endpoints.
 - Counts, distributions, activity and deadlines remain explicitly unavailable until verified backend endpoints are connected; no sample records or fabricated statistics are shown.
 - Connect each dashboard to backend endpoints only after authentication and authorization are verified.
 - Verify full login, logout, token refresh and role-specific navigation against the running local Keycloak stack.
@@ -44,9 +44,9 @@ The public overview communicates the product's value. Authenticated workspaces p
 ## Latest change log
 
 ### 23 December 2026
-- Opened issue #16 for role-specific dashboard overview layouts.
-- Reworked the dashboard visual direction to follow the user's supplied reference screenshot closely.
-- Added role-specific metrics, analytics panels, empty-state chart and recent-activity table.
+- Merged PR #17 for role-specific dashboard overview layouts and closed issue #16.
+- Reworked the dashboard visual direction to follow the supplied CRUPT reference screenshot closely.
+- Added role-specific metric cards, analytics panels, empty-state chart and recent-activity table with no fabricated data.
 - Hid the public-site navigation/footer inside authenticated dashboard routes to preserve the reference's full workspace layout.
 - Kept all data unavailable until connected services return verified records.
 - Kept deployment paused and did not promote changes to `main`.
