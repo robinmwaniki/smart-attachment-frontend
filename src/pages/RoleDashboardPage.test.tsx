@@ -54,7 +54,7 @@ describe("RoleDashboardPage", () => {
 
   it("renders the correct role-specific navigation and preserves the logout action", () => {
     renderDashboard("SUPERVISOR");
-    expect(screen.getByRole("navigation", { name: "Dashboard navigation" })).toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: "Dashboard navigation" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /analytics/i })).toHaveAttribute("href", "#overview");
     expect(screen.getByRole("button", { name: /logout/i })).toBeInTheDocument();
   });
