@@ -1,43 +1,61 @@
 import { describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { AuthContext } from "../auth/AuthProvider";
+import type { AuthContextValue } from "../auth/types";
 import { RoleDashboardPage } from "./RoleDashboardPage";
+
+const authValue: AuthContextValue = {
+  isAuthenticated: true,
+  isLoading: false,
+  authEnabled: false,
+  roles: ["ADMIN"],
+  username: "test-admin",
+  login: async () => undefined,
+  logout: async () => undefined,
+  getToken: async () => undefined,
+};
+
+function renderDashboard(role: "STUDENT" | "COMPANY" | "SUPERVISOR" | "ADMIN") {
+  return render(
+    <AuthContext.Provider value={authValue}>
+      <RoleDashboardPage role={role} />
+    </AuthContext.Provider>,
+  );
+}
 
 describe("RoleDashboardPage", () => {
   it.each([
-    ["STUDENT", "Student dashboard", "Applications", "Maintain your logbook"],
-    ["COMPANY", "Company dashboard", "Applicants", "Review applicants"],
-    ["SUPERVISOR", "Supervisor dashboard", "Assigned students", "Review logbooks"],
-    ["ADMIN", "University administrator dashboard", "Partner companies", "Manage student records"],
-  ] as const)("renders the correct workspace for %s", (role, heading, metric, task) => {
-    render(<RoleDashboardPage role={role} />);
-
+    ["STUDENT", "My Placement Overview", "Applications Submitted", "My Recent Activity"],
+    ["COMPANY", "Company Placement Overview", "Open Opportunities", "Company Activity"],
+    ["SUPERVISOR", "Supervision Overview", "Assigned Students", "Supervision Activity"],
+    ["ADMIN", "Placement Overview", "Placed Students", "API Analytics"],
+  ] as const)("renders the reference dashboard for %s", (role, heading, metric, tableTitle) => {
+    renderDashboard(role);
     expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     expect(screen.getByText(metric)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: task })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: tableTitle })).toBeInTheDocument();
   });
 
-  it("does not present placeholder metrics as real numbers", () => {
-    render(<RoleDashboardPage role="STUDENT" />);
-
-    const summary = screen.getByRole("region", { name: "Workspace summary" });
-    expect(within(summary).getAllByText("—")).toHaveLength(4);
-    expect(screen.getAllByText("Awaiting live data")).toHaveLength(4);
+  it("does not present placeholder metrics or analytics as real values", () => {
+    renderDashboard("ADMIN");
+    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText("Live data not connected")).toHaveLength(3);
+    expect(screen.getByRole("img", { name: /no student distribution data available/i })).toBeInTheDocument();
+    expect(screen.getByText(/no activity to display yet/i)).toBeInTheDocument();
   });
 
-  it("explains why activity and deadlines are empty before API integration", () => {
-    render(<RoleDashboardPage role="SUPERVISOR" />);
-
-    expect(screen.getByText(/student submissions and supervision activity will appear here when connected/i)).toBeInTheDocument();
-    expect(screen.getByText(/logbook reviews and assessment deadlines will appear here when available/i)).toBeInTheDocument();
-    expect(screen.getByRole("note")).toHaveTextContent(/authorization has been verified/i);
+  it("supports the dashboard date-range selection and search input", () => {
+    renderDashboard("ADMIN");
+    fireEvent.click(screen.getByRole("button", { name: "Last 7 days" }));
+    expect(screen.getByRole("button", { name: "Last 7 days" })).toHaveClass("selected");
+    fireEvent.change(screen.getByRole("textbox", { name: "Search dashboard" }), { target: { value: "student" } });
+    expect(screen.getByRole("textbox", { name: "Search dashboard" })).toHaveValue("student");
   });
 
-  it("provides working in-page navigation for the dashboard sections", () => {
-    render(<RoleDashboardPage role="ADMIN" />);
-
-    expect(screen.getByRole("link", { name: /overview/i })).toHaveAttribute("href", "#overview");
-    expect(screen.getByRole("link", { name: /work queue/i })).toHaveAttribute("href", "#work-queue");
-    expect(screen.getByRole("link", { name: /recent activity/i })).toHaveAttribute("href", "#activity");
-    expect(screen.getByRole("link", { name: /upcoming deadlines/i })).toHaveAttribute("href", "#deadlines");
+  it("renders the correct role-specific navigation and preserves the logout action", () => {
+    renderDashboard("SUPERVISOR");
+    expect(screen.getByRole("navigation", { name: "Dashboard navigation" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /analytics/i })).toHaveAttribute("href", "#overview");
+    expect(screen.getByRole("button", { name: /logout/i })).toBeInTheDocument();
   });
 });
