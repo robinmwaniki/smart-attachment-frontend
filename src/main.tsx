@@ -1,6 +1,7 @@
 import React from "react";
 import * as Sentry from "@sentry/react";
 import { initializeSentry } from "./observability/sentry";
+import { AppErrorBoundary } from "./observability/AppErrorBoundary";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
@@ -40,7 +41,7 @@ async function bootstrap() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider authEnabled={authEnabled} initializationError={initializationError}>
           <BrowserRouter>
-            <App />
+            <AppErrorBoundary><App /></AppErrorBoundary>
           </BrowserRouter>
         </AuthProvider>
       </QueryClientProvider>
