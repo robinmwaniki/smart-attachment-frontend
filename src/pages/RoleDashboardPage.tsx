@@ -133,7 +133,7 @@ export function RoleDashboardPage({ role }: { role: AppRole }) {
         </div>
       </aside>
 
-      <main className="workspace-main">
+      <div className="workspace-main">
         <header className="workspace-heading" id="overview">
           <div>
             <p className="eyebrow">YOUR WORKSPACE / {role}</p>
@@ -209,7 +209,7 @@ export function RoleDashboardPage({ role }: { role: AppRole }) {
           notifications and actions will only appear after their backend endpoints are implemented
           and authorization has been verified.
         </p>
-      </main>
+      </div>
     </div>
   );
 }
